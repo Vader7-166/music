@@ -4,7 +4,7 @@ import time
 import gradio as gr
 
 from jobs import JobManager
-from split import DEFAULT_STEMS, OUTPUT_DIR
+from split import DEFAULT_STEMS, DEVICE, HAS_GPU, OUTPUT_DIR
 
 PRESET_CHOICES = [
     ("Nhanh (ít segment)", "fast"),
@@ -43,6 +43,20 @@ def elapsed(job):
     return f"{(job['finished'] or time.time()) - job['started']:.0f}s"
 
 
+def fmt_seconds(seconds):
+    seconds = round(seconds)
+    h, rest = divmod(seconds, 3600)
+    m, s = divmod(rest, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def remaining(job):
+    if job["status"] != "running":
+        return ""
+    left = manager.remaining(job)
+    return "Đang ước lượng" if left is None else "~" + fmt_seconds(left)
+
+
 def job_rows():
     return [
         [
@@ -52,6 +66,7 @@ def job_rows():
             ", ".join(STEM_LABELS[s] for s in job["stems"]),
             STATUS_LABELS[job["status"]],
             elapsed(job),
+            remaining(job),
         ]
         for job in manager.list()
     ]
@@ -86,6 +101,8 @@ def refresh(selected, shown):
         detail, signature = "Bấm vào một job trong bảng để xem kết quả.", ""
     else:
         detail = f"{job['name']} — {job['message']} ({elapsed(job) or 'chưa chạy'})"
+        if job["status"] == "running":
+            detail += f", còn lại {remaining(job)}"
         if job["status"] == "done":
             detail += f"\nThư mục: {job['out']}"
         signature = f"{job['id']}:{job['status']}"
@@ -99,7 +116,10 @@ def refresh(selected, shown):
 
 
 with gr.Blocks(title="Music Split") as demo:
-    gr.Markdown("# Music Split\nTách lời và nhạc bằng mô hình AI chạy local.")
+    gr.Markdown(
+        "# Music Split\nTách lời và nhạc bằng mô hình AI chạy local. "
+        + (f"Đang dùng GPU: **{DEVICE}**." if HAS_GPU else "Không thấy GPU CUDA, **đang chạy bằng CPU** (chậm, nên dùng mức Nhanh).")
+    )
     selected = gr.BrowserState("", storage_key="music_split_selected_job")
     shown = gr.State("")
     with gr.Row():
@@ -114,7 +134,7 @@ with gr.Blocks(title="Music Split") as demo:
             limit = gr.Slider(1, 4, step=1, value=manager.limit, label="Số job chạy cùng lúc")
         with gr.Column(scale=2):
             table = gr.Dataframe(
-                headers=["ID", "Bài", "Mức", "Đầu ra", "Trạng thái", "Thời gian"],
+                headers=["ID", "Bài", "Mức", "Đầu ra", "Trạng thái", "Thời gian", "Còn lại"],
                 type="array",
                 interactive=False,
                 label="Danh sách job (bấm vào một dòng để xem kết quả)",

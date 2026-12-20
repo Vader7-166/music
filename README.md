@@ -9,7 +9,7 @@ Có 3 mức độ kỹ: Nhanh / Cân bằng / Kỹ (càng kỹ càng nhiều seg
 
 ## Yêu cầu
 
-- Card NVIDIA + driver (chạy CPU được nhưng rất chậm)
+- Card NVIDIA + driver, hoặc chỉ CPU (chậm hơn nhiều; app tự nhận ra không có GPU, tắt autocast và mặc định chạy 1 job một lúc)
 - [ffmpeg](https://ffmpeg.org/) có trong PATH
 - [uv](https://docs.astral.sh/uv/)
 
@@ -54,7 +54,13 @@ Dòng lệnh:
 
 Các stem: `lead`, `lead_wet`, `back`, `fx`, `drums`, `bass`, `other`, `vocal_full`, `instrumental_full`.
 
-Lần chạy đầu sẽ tự tải các model (khoảng 2,4 GB) vào `models/`. Kết quả nằm trong `output/<tên bài>_<preset>/`.
+Lần chạy đầu sẽ tự tải các model (khoảng 2,4 GB) vào `models/`. Muốn tải sẵn trước:
+
+```
+.venv/bin/python split.py --download
+```
+
+Kết quả nằm trong `output/<tên bài>_<preset>/`.
 
 ## Model
 

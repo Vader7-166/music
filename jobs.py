@@ -13,7 +13,7 @@ import time
 import uuid
 from pathlib import Path
 
-from split import OUTPUT_DIR, ROOT, STEMS
+from split import HAS_GPU, OUTPUT_DIR, ROOT, STEMS
 
 JOBS_FILE = OUTPUT_DIR / "jobs.json"
 UPLOAD_DIR = OUTPUT_DIR / "_uploads"
@@ -21,7 +21,8 @@ ACTIVE = ("queued", "running")
 
 
 class JobManager:
-    def __init__(self, limit=2):
+    # trên CPU các job song song chỉ chia nhau số nhân, nên mặc định chạy lần lượt
+    def __init__(self, limit=2 if HAS_GPU else 1):
         self.lock = threading.Lock()
         self.limit = limit
         self.running = 0
@@ -74,6 +75,12 @@ class JobManager:
     def get(self, job_id):
         return self.jobs.get(job_id)
 
+    def remaining(self, job):
+        """Số giây còn lại của job đang chạy (đếm lùi từ lần báo gần nhất), None nếu chưa ước lượng được."""
+        if job["status"] != "running" or job.get("eta") is None:
+            return None
+        return max(0.0, job["eta"] - (time.time() - job["eta_at"]))
+
     def list(self):
         """Job mới nhất trước."""
         return list(reversed(self.jobs.values()))
@@ -101,6 +108,8 @@ class JobManager:
     def _finish(self, job, **result):
         """Gọi khi đang giữ lock."""
         job.pop("cancel", None)
+        job.pop("eta", None)
+        job.pop("eta_at", None)
         job.update(result, finished=time.time())
         Path(job["input"]).unlink(missing_ok=True)
 
@@ -128,8 +137,14 @@ class JobManager:
                     proc = self.procs[job["id"]] = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=err, text=True)
             if job["id"] in self.procs:
                 for line in proc.stdout:
-                    if line.startswith("STEP ") and not job.get("cancel"):
+                    if job.get("cancel"):
+                        continue
+                    if line.startswith("STEP "):
                         job["message"] = "Bước " + line[5:].strip()
+                    elif line.startswith("ETA "):
+                        value = line[4:].strip()
+                        job["eta"] = None if value == "?" else float(value)
+                        job["eta_at"] = time.time()
                 code = proc.wait()
 
         if job.get("cancel"):

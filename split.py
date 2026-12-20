@@ -1,6 +1,7 @@
 """Tách bài hát thành: lead vocal (khô), back vocal, vocal FX (echo+reverb), trống, bass, nhạc.
 
 Dùng: .venv/bin/python split.py <file audio> [--preset fast|balanced|quality] [--stems drums bass ...]
+Tải trước toàn bộ model: .venv/bin/python split.py --download
 Giao diện đồ họa: .venv/bin/python app.py
 """
 import argparse
@@ -8,13 +9,18 @@ import re
 import shutil
 import subprocess
 import time
+import wave
 from pathlib import Path
 
+import torch
 from audio_separator.separator import Separator
+
+import progress
 
 ROOT = Path(__file__).parent
 MODEL_DIR = ROOT / "models"
 OUTPUT_DIR = ROOT / "output"
+TIMINGS_FILE = OUTPUT_DIR / "timings.json"  # lịch sử tốc độ, để ước lượng thời gian còn lại
 
 # overlap càng cao -> càng nhiều cửa sổ chồng lấn -> kỹ hơn nhưng chậm hơn
 PRESETS = {
@@ -26,6 +32,11 @@ PRESETS = {
 VOCAL_MODEL = "model_bs_roformer_ep_317_sdr_12.9755.ckpt"
 KARAOKE_MODEL = "mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt"
 DEREVERB_MODEL = "dereverb-echo_mel_band_roformer_sdr_13.4843_v2.ckpt"
+ALL_MODELS = [VOCAL_MODEL, KARAOKE_MODEL, DEREVERB_MODEL, *sorted({p["demucs"] for p in PRESETS.values()})]
+
+# Không có GPU CUDA thì chạy CPU: tắt autocast (CPU sẽ chạy bfloat16, thường chậm hơn float32 trên CPU phổ thông)
+HAS_GPU = torch.cuda.is_available()
+DEVICE = torch.cuda.get_device_name(0) if HAS_GPU else "CPU"
 
 # stem -> tên file đầu ra
 STEMS = {
@@ -55,11 +66,12 @@ def run(sep, model, src, work):
     return stems
 
 
-def separate(audio, preset="balanced", stems=DEFAULT_STEMS, out=None, on_progress=None):
+def separate(audio, preset="balanced", stems=DEFAULT_STEMS, out=None, on_progress=None, on_eta=None):
     """Chạy chuỗi tách, trả về (thư mục output, {stem: đường dẫn file}).
 
     Chỉ chạy những bước cần cho các stem được yêu cầu (khóa của STEMS).
     on_progress(i, n, mô tả) được gọi trước mỗi bước.
+    on_eta(số giây còn lại hoặc None) được gọi khoảng mỗi giây trong lúc chạy.
     """
     audio = Path(audio)
     cfg = PRESETS[preset]
@@ -82,7 +94,7 @@ def separate(audio, preset="balanced", stems=DEFAULT_STEMS, out=None, on_progres
         model_file_dir=str(MODEL_DIR),
         output_dir=str(work),
         output_format="FLAC",
-        use_autocast=True,
+        use_autocast=HAS_GPU,
         mdxc_params={
             "segment_size": 256,
             "override_model_segment_size": False,
@@ -98,13 +110,16 @@ def separate(audio, preset="balanced", stems=DEFAULT_STEMS, out=None, on_progres
         },
     )
 
-    n = 1 + need_back + need_fx + need_instruments
+    models = [VOCAL_MODEL]
+    models += [KARAOKE_MODEL] * need_back + [DEREVERB_MODEL] * need_fx + [cfg["demucs"]] * need_instruments
+    n = len(models)
     i = 0
 
     def tick(desc):
         nonlocal i
         if on_progress:
             on_progress(i, n, desc)
+        tracker.start(i)
         i += 1
 
     # giải mã bằng ffmpeg trước: đọc được mọi định dạng, kể cả file sai đuôi (vd. m4a đặt tên .mp3)
@@ -113,6 +128,22 @@ def separate(audio, preset="balanced", stems=DEFAULT_STEMS, out=None, on_progres
         ["ffmpeg", "-v", "error", "-y", "-i", str(audio), "-vn", "-ar", "44100", "-ac", "2", str(wav)], check=True
     )
 
+    with wave.open(str(wav)) as w:
+        duration = w.getnframes() / w.getframerate()
+    steps = [progress.Step(m, cfg, MODEL_DIR, "cuda" if HAS_GPU else "cpu") for m in models]
+    with progress.Tracker(steps, duration, on_eta or (lambda s: None), TIMINGS_FILE) as tracker:
+        produced = _run_steps(sep, cfg, wav, work, need_back, need_fx, need_instruments, tick)
+
+    result = {}
+    for stem in STEMS:
+        if stem in stems:
+            result[stem] = Path(out) / f"{STEMS[stem]}.flac"
+            shutil.copy(produced[stem], result[stem])
+    shutil.rmtree(work)
+    return Path(out), result
+
+
+def _run_steps(sep, cfg, wav, work, need_back, need_fx, need_instruments, tick):
     tick("Tách vocal / instrumental")
     s1 = run(sep, VOCAL_MODEL, wav, work)
     produced = {"vocal_full": s1["vocals"], "instrumental_full": s1["instrumental"]}
@@ -132,29 +163,42 @@ def separate(audio, preset="balanced", stems=DEFAULT_STEMS, out=None, on_progres
         produced["drums"] = s4["drums"]
         produced["bass"] = s4["bass"]
         produced["other"] = s4["other"]
+    return produced
 
-    result = {}
-    for stem in STEMS:
-        if stem in stems:
-            result[stem] = Path(out) / f"{STEMS[stem]}.flac"
-            shutil.copy(produced[stem], result[stem])
-    shutil.rmtree(work)
-    return Path(out), result
+
+def download_models():
+    """Tải mọi model còn thiếu vào models/ (bỏ qua file đã có)."""
+    sep = Separator(log_level=30, model_file_dir=str(MODEL_DIR), info_only=True)
+    for i, model in enumerate(ALL_MODELS, 1):
+        t = time.time()
+        print(f"[{i}/{len(ALL_MODELS)}] {model}", flush=True)
+        sep.download_model_and_data(model)
+        print(f"    xong sau {time.time() - t:.0f}s", flush=True)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("audio", type=Path)
+    ap.add_argument("audio", type=Path, nargs="?")
+    ap.add_argument("--download", action="store_true", help="chỉ tải toàn bộ model rồi thoát")
     ap.add_argument("--preset", choices=PRESETS, default="balanced")
     ap.add_argument("--stems", nargs="+", choices=STEMS, default=DEFAULT_STEMS, help="các stem cần xuất")
     ap.add_argument("--out", type=Path, help="thư mục đầu ra (mặc định: output/<tên bài>_<preset>)")
     args = ap.parse_args()
+    if args.download:
+        download_models()
+        return
+    if args.audio is None:
+        ap.error("thiếu file audio")
+    print(f"Thiết bị: {DEVICE}", flush=True)
 
     def on_progress(i, n, desc):
         print(f"STEP {i + 1}/{n}: {desc}", flush=True)
 
+    def on_eta(seconds):
+        print(f"ETA {'?' if seconds is None else round(seconds)}", flush=True)
+
     t0 = time.time()
-    out, _ = separate(args.audio, args.preset, args.stems, args.out, on_progress)
+    out, _ = separate(args.audio, args.preset, args.stems, args.out, on_progress, on_eta)
     print(f"Xong sau {time.time() - t0:.0f}s -> {out}")
 
 
