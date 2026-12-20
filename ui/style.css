@@ -1,0 +1,634 @@
+/* Giao diện Music Split: nền tối, thẻ màu kem, điểm nhấn vàng */
+:root {
+  --ms-bg: #262220;
+  --ms-card: #ecebe6;
+  --ms-panel: #fbfaf6;
+  --ms-line: #e3e0d8;
+  --ms-ink: #1f1c1a;
+  --ms-soft: #8c867e;
+  --ms-accent: #f7d23e;
+  --ms-accent-hover: #f2c618;
+}
+
+body,
+gradio-app,
+.gradio-container {
+  background: var(--ms-bg) !important;
+}
+.gradio-container {
+  max-width: 1320px !important;
+  margin: 0 auto !important;
+  padding: 0 20px 40px !important;
+}
+footer {
+  display: none !important;
+}
+
+/* --- thanh trên cùng --- */
+#ms-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 4px;
+  color: #f4f1ea;
+}
+#ms-topbar .brand {
+  color: #f4f1ea !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+#ms-topbar .logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--ms-accent);
+  display: grid;
+  place-items: center;
+}
+#ms-topbar .logo svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--ms-ink);
+}
+#ms-topbar .device {
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #3a3532;
+  color: #e9e4da;
+}
+#ms-topbar .device.cpu b {
+  color: var(--ms-accent);
+}
+
+/* --- thẻ chính --- */
+#ms-card {
+  background: var(--ms-card);
+  border-radius: 22px;
+  padding: 36px 40px 40px;
+  gap: 24px;
+}
+#ms-card > .styler,
+#ms-card .ms-col {
+  gap: 16px;
+}
+.ms-panel {
+  background: var(--ms-panel) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+.ms-step {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ms-soft);
+  margin: 6px 0 -6px 2px;
+}
+
+/* --- danh sách chọn stem --- */
+#stem-list {
+  padding: 6px 0 !important;
+}
+#stem-list > span,
+#stem-list [data-testid="block-info"] {
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  color: var(--ms-ink) !important;
+  padding: 8px 18px 10px !important;
+  background: none !important;
+  border: none !important;
+}
+#stem-list .wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+#stem-list .wrap label {
+  position: relative;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 13px 44px 13px 18px !important;
+  background: none !important;
+  border: none !important;
+  border-top: 1px solid var(--ms-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: 16px !important;
+  color: var(--ms-ink) !important;
+  cursor: pointer;
+}
+#stem-list .wrap label:hover {
+  background: #f3f1ea !important;
+}
+#stem-list .wrap label input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+#stem-list .wrap label::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  width: 7px;
+  height: 13px;
+  margin-top: -9px;
+  border: solid var(--ms-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+#stem-list .wrap label:has(input:checked)::after {
+  opacity: 1;
+}
+#stem-list .wrap label:has(input:checked) {
+  font-weight: 500;
+}
+
+/* --- nút chọn nhanh và mức độ kỹ: dạng viên thuốc --- */
+.ms-pills,
+.ms-pills .wrap,
+.ms-pills fieldset {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+.ms-pills [data-testid="block-info"],
+.ms-pills > span {
+  display: none !important;
+}
+.ms-pills .wrap {
+  gap: 8px !important;
+}
+.ms-pills .wrap label {
+  margin: 0 !important;
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid #d6d2c8 !important;
+  background: var(--ms-panel) !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+  color: var(--ms-ink) !important;
+  cursor: pointer;
+}
+.ms-pills .wrap label input {
+  display: none !important;
+}
+.ms-pills .wrap label:has(input:checked) {
+  background: var(--ms-ink) !important;
+  border-color: var(--ms-ink) !important;
+  color: #fff !important;
+}
+
+/* --- nút vàng lớn --- */
+.ms-cta {
+  min-height: 64px !important;
+  border-radius: 10px !important;
+  background: var(--ms-accent) !important;
+  border: none !important;
+  color: var(--ms-ink) !important;
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+.ms-cta:hover {
+  background: var(--ms-accent-hover) !important;
+}
+.ms-ghost {
+  background: transparent !important;
+  border: 1px solid #cfcac0 !important;
+  color: var(--ms-ink) !important;
+  box-shadow: none !important;
+}
+.ms-ghost:hover {
+  background: #e2dfd6 !important;
+}
+
+/* --- trạng thái job --- */
+.ms-status h1 {
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ms-ink);
+  margin: 0 0 18px;
+}
+.ms-status .box {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: var(--ms-panel);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.ms-status .info {
+  flex: 1;
+  min-width: 0;
+}
+.ms-status .name {
+  font-size: 17px;
+  color: var(--ms-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ms-status .msg {
+  font-size: 13px;
+  color: var(--ms-soft);
+  margin-top: 3px;
+}
+.ms-status .bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ms-line);
+  margin-top: 10px;
+  overflow: hidden;
+}
+.ms-status .bar i {
+  display: block;
+  height: 100%;
+  background: var(--ms-accent);
+  border-radius: 3px;
+  transition: width 0.6s;
+}
+.ms-status .bar.indeterminate i {
+  width: 30% !important;
+  animation: ms-slide 1.4s ease-in-out infinite;
+}
+@keyframes ms-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+.ms-status .eta {
+  text-align: right;
+  font-size: 13px;
+  color: var(--ms-soft);
+  white-space: nowrap;
+}
+.ms-status .eta b {
+  display: block;
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--ms-ink);
+}
+.ms-chip {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 8px;
+  vertical-align: 2px;
+  background: var(--ms-line);
+  color: var(--ms-ink);
+}
+.ms-chip.running {
+  background: var(--ms-accent);
+}
+.ms-chip.done {
+  background: #d9ecd0;
+}
+.ms-chip.error {
+  background: #f6d0c8;
+}
+
+/* --- danh sách job --- */
+#ms-jobs {
+  padding: 14px 16px !important;
+}
+#ms-jobs table {
+  font-size: 14px;
+}
+
+/* --- trình phát nhiều track --- */
+.mp {
+  background: var(--ms-panel);
+  border-radius: 10px;
+  padding: 14px 10px 10px;
+  outline: none;
+}
+.mp-empty {
+  padding: 56px 20px;
+  text-align: center;
+  color: var(--ms-soft);
+  font-size: 15px;
+}
+.mp-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 6px 12px;
+}
+.mp-play {
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 6px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+.mp-play svg {
+  width: 40px;
+  height: 40px;
+  fill: var(--ms-ink);
+}
+.mp-time {
+  font-size: 46px;
+  line-height: 1;
+  color: var(--ms-ink);
+  font-variant-numeric: tabular-nums;
+}
+.mp-total {
+  font-size: 22px;
+  color: #b3ada4;
+  font-variant-numeric: tabular-nums;
+}
+.mp-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mp-track {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  gap: 4px;
+  height: 128px;
+  background: #f3f1eb;
+  border-radius: 6px;
+  padding: 4px;
+}
+.mp-lane {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+.mp-name {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 2;
+  font-size: 17px;
+  color: var(--ms-ink);
+  pointer-events: none;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.mp-wave {
+  position: absolute;
+  inset: 30px 0 4px 0;
+}
+.mp-wave canvas,
+.mp-played canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+}
+.mp-base {
+  width: 100%;
+}
+.mp-played {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  overflow: hidden;
+}
+.mp-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ms-accent);
+  z-index: 3;
+  pointer-events: none;
+}
+.mp-head::before,
+.mp-head::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  width: 8px;
+  height: 6px;
+  background: var(--ms-accent);
+  border-radius: 2px;
+}
+.mp-head::before {
+  top: 0;
+}
+.mp-head::after {
+  bottom: 0;
+}
+.mp-track.is-silent .mp-wave,
+.mp-track.is-silent .mp-name {
+  opacity: 0.35;
+}
+.mp-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mp-btns {
+  display: flex;
+  gap: 2px;
+}
+.mp-btns > * {
+  flex: 1;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 4px;
+  background: #e6e3db;
+  color: var(--ms-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+}
+.mp-btns svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.mp-btns .mp-dl svg {
+  fill: none;
+}
+.mp-mute .cross {
+  display: none;
+}
+.mp-track.is-muted .mp-mute {
+  background: var(--ms-ink);
+  color: #fff;
+}
+.mp-track.is-muted .mp-mute .cross {
+  display: inline;
+}
+.mp-track.is-muted .mp-mute .wave {
+  display: none;
+}
+.mp-track.is-solo .mp-solo {
+  background: var(--ms-accent);
+}
+.mp-vol {
+  position: relative;
+  flex: 1;
+  border-radius: 4px;
+  background: #e6e3db;
+  overflow: hidden;
+  cursor: ns-resize;
+}
+.mp-vol input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  opacity: 0;
+  cursor: ns-resize;
+  z-index: 2;
+}
+.mp-vol::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fill, 100%);
+  background: var(--ms-accent);
+}
+.mp-vol span {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 17px;
+  color: rgba(31, 28, 26, 0.45);
+  z-index: 1;
+  font-variant-numeric: tabular-nums;
+}
+.mp-track.is-silent .mp-vol::before {
+  background: #d4d0c7;
+}
+
+/* Gradio bọc các ô nhập trong .form có nền xám; bỏ đi để các thẻ nằm thẳng trên nền kem */
+#ms-card .form {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  gap: 12px !important;
+}
+
+/* nhiều track thì thu nhỏ chiều cao từng track cho đỡ phải cuộn */
+.mp-compact .mp-track {
+  height: 84px;
+}
+.mp-compact .mp-name {
+  font-size: 15px;
+  top: 4px;
+}
+.mp-compact .mp-wave {
+  inset: 24px 0 2px 0;
+}
+.mp-compact .mp-vol span {
+  font-size: 14px;
+}
+
+/* --- danh sách job: chọn theo cả dòng, không bôi đen chữ --- */
+.ms-jobs-title {
+  font-size: 13px;
+  color: var(--ms-soft);
+  margin: 0 0 6px 2px;
+}
+#ms-jobs {
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ms-jobs-list {
+  max-height: 340px;
+  overflow-y: auto;
+}
+.ms-jobs {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+  color: var(--ms-ink);
+}
+.ms-jobs th {
+  position: sticky;
+  top: 0;
+  background: var(--ms-panel);
+  text-align: left;
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ms-soft);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ms-line);
+}
+.ms-jobs th:nth-child(1) { width: 30%; }
+.ms-jobs th:nth-child(2) { width: 10%; }
+.ms-jobs th:nth-child(4) { width: 14%; }
+.ms-jobs th:nth-child(5) { width: 13%; }
+.ms-jobs th:nth-child(6) { width: 14%; }
+.ms-jobs th {
+  white-space: nowrap;
+}
+.ms-jobs td {
+  padding: 10px;
+  border-bottom: 1px solid var(--ms-line);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.ms-jobs .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ms-jobs td.name div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ms-jobs td.name small {
+  font-size: 11px;
+  color: var(--ms-soft);
+}
+.ms-jobs td.stems {
+  color: var(--ms-soft);
+}
+.ms-job {
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.ms-job:hover {
+  background: #f3f1ea;
+}
+.ms-job.is-sel {
+  background: #fbf0c2;
+  box-shadow: inset 3px 0 0 var(--ms-accent);
+}
+.ms-jobs-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--ms-soft);
+}
