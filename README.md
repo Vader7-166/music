@@ -43,6 +43,8 @@ Trong giao diện:
 
 - **Đầu ra:** chọn Đầy đủ / Chỉ vocal / Chỉ nhạc nền / Chỉ trống, hoặc tick từng file muốn xuất. App chỉ chạy những bước cần cho các file đã chọn.
 - **Nhiều job:** bấm "Thêm job" nhiều lần để xếp hàng; thanh "Số job chạy cùng lúc" (1–4) quyết định bao nhiêu job chạy song song. Chạy song song tốn thêm VRAM.
+- **Nghe thử:** trong trình phát, "Tắt tất cả" / "Bật tất cả" đổi mọi track cùng lúc; nút S để nghe riêng một track.
+- **Màu:** bấm nút "Màu" ở góc trên để chọn bảng màu, trình duyệt sẽ nhớ lựa chọn. Thêm bảng màu mới trong `ui/themes.css` và `PALETTES` của `app.py`.
 - **Tải lại trang:** danh sách job nằm ở server và được lưu trong `output/jobs.json`, nên F5 hay mở lại app vẫn còn. Bấm vào một dòng trong bảng để xem kết quả.
 
 Dòng lệnh:
@@ -51,6 +53,8 @@ Dòng lệnh:
 .venv/bin/python split.py "bai_hat.mp3" --preset fast|balanced|quality
 .venv/bin/python split.py "bai_hat.mp3" --stems drums bass
 ```
+
+Khi chạy CPU, app xử lý vài đoạn nhạc cùng lúc (3 luồng mỗi đoạn, số đoạn giới hạn theo RAM trống). Thêm `--threads N` để dùng ít luồng hơn.
 
 Các stem: `lead`, `lead_wet`, `back`, `fx`, `drums`, `bass`, `other`, `vocal_full`, `instrumental_full`.
 

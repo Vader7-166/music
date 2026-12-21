@@ -70,12 +70,13 @@ class Step:
 
 
 class Tracker:
-    def __init__(self, steps, duration, on_eta, history_file, interval=1.0):
+    def __init__(self, steps, duration, on_eta, history_file, interval=1.0, group=1):
         self.steps = steps
         self.duration = max(duration, 1.0)
         self.on_eta = on_eta
         self.history_file = history_file
         self.interval = interval
+        self.group = group  # số đoạn chạy cùng lúc
         self.history = self._load()
         self.rate = None  # giây trên (đơn vị chi phí × giây nhạc), đo từ các bước đã xong trong lần này
         self.i = -1
@@ -139,6 +140,9 @@ class Tracker:
         self.bar_total, self.bar_n = total, 0
 
     def bar_update(self, n):
+        # các đoạn chạy cùng lúc xong gần như cùng lúc: đợi đủ nhóm, nếu không ước lượng đầu tiên sẽ dài gấp `group` lần
+        if n % self.group and n != self.bar_total:
+            return
         self.bar_n = n
         self.report()
 

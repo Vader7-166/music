@@ -42,6 +42,15 @@ OUTPUT_SETS = {
 }
 STATUS_LABELS = {"queued": "Đang chờ", "running": "Đang chạy", "done": "Xong", "error": "Lỗi", "cancelled": "Đã hủy"}
 PRESET_LABELS = {value: label.split(" (")[0] for label, value in PRESET_CHOICES}
+# bảng màu giao diện: (khóa trong ui/themes.css, tên, 4 màu hiện ở danh sách chọn)
+PALETTES = [
+    ("default", "Vàng kem", ["#262220", "#f7d23e", "#ecebe6", "#fbfaf6"]),
+    ("earth", "Nâu đất", ["#8D7B68", "#A4907C", "#C8B6A6", "#F1DEC9"]),
+    ("ocean", "Xanh biển", ["#6096B4", "#93BFCF", "#BDCDD6", "#EEE9DA"]),
+    ("violet", "Hồng tím", ["#F8B2B2", "#AF719D", "#8B639B", "#403D88"]),
+    ("garden", "Đỏ và xanh lá", ["#BD4444", "#F1DEC4", "#73976A", "#677E61"]),
+    ("coral", "Đỏ san hô", ["#EA7B7B", "#D25353", "#9E3B3B", "#FFEAD3"]),
+]
 PEAKS = 1200  # số cột waveform gửi xuống trình duyệt cho mỗi stem
 
 manager = JobManager()
@@ -238,12 +247,25 @@ def refresh(selected, shown):
     return [jobs_html(selected), status_html(job), signature, player, download]
 
 
+def theme_picker():
+    def dots(colors):
+        return "<span class='dots'>" + "".join(f"<i style='background:{c}'></i>" for c in colors) + "</span>"
+
+    items = "".join(
+        f"<button type='button' data-theme='{key}'>{name}{dots(colors)}</button>" for key, name, colors in PALETTES
+    )
+    return (
+        f"<details class='ms-themes'><summary title='Đổi bảng màu'>Màu {dots(PALETTES[0][2])}</summary>"
+        f"<div class='list'>{items}</div></details>"
+    )
+
+
 def topbar():
     device = f"GPU · <b>{html.escape(DEVICE)}</b>" if HAS_GPU else "<b>CPU</b> · không thấy GPU CUDA, nên dùng mức Nhanh"
     return (
         "<div id='ms-topbar'><div class='brand'><span class='logo'>"
         "<svg viewBox='0 0 24 24'><path d='M3 10h2v4H3zM7 6h2v12H7zM11 3h2v18h-2zM15 7h2v10h-2zM19 10h2v4h-2z'/></svg>"
-        f"</span>Music Split</div><div class='device {'gpu' if HAS_GPU else 'cpu'}'>{device}</div></div>"
+        f"</span>Music Split</div><div class='right'>{theme_picker()}<div class='device'>{device}</div></div></div>"
     )
 
 
@@ -253,20 +275,20 @@ THEME = gr.themes.Base(
     radius_size="md",
     font=[gr.themes.Font(name) for name in ("Inter", "Segoe UI", "system-ui", "sans-serif")],
 ).set(
-    body_background_fill="#262220",
-    body_text_color="#1f1c1a",
-    block_background_fill="#fbfaf6",
+    body_background_fill="var(--ms-bg)",
+    body_text_color="var(--ms-ink)",
+    block_background_fill="var(--ms-panel)",
     block_border_width="0px",
     block_label_background_fill="transparent",
-    block_title_text_color="#1f1c1a",
-    input_background_fill="#fbfaf6",
-    button_primary_background_fill="#f7d23e",
-    button_primary_background_fill_hover="#f2c618",
-    button_primary_text_color="#1f1c1a",
-    color_accent="#f7d23e",
-    color_accent_soft="#fbf0c2",
-    checkbox_background_color_selected="#1f1c1a",
-    slider_color="#1f1c1a",
+    block_title_text_color="var(--ms-ink)",
+    input_background_fill="var(--ms-panel)",
+    button_primary_background_fill="var(--ms-accent)",
+    button_primary_background_fill_hover="var(--ms-accent-hover)",
+    button_primary_text_color="var(--ms-on-accent)",
+    color_accent="var(--ms-accent)",
+    color_accent_soft="var(--ms-sel)",
+    checkbox_background_color_selected="var(--ms-strong)",
+    slider_color="var(--ms-strong)",
 )
 # luôn dùng giao diện sáng để thẻ màu kem không bị đảo màu khi hệ điều hành bật dark mode
 FORCE_LIGHT = """() => {
@@ -281,7 +303,7 @@ with gr.Blocks(title="Music Split") as demo:
     # secret cố định để trình duyệt vẫn đọc được job đang xem sau khi khởi động lại app
     selected = gr.BrowserState("", storage_key="music_split_selected_job", secret="music-split-local")
     shown = gr.State("")
-    gr.HTML(topbar())
+    gr.HTML(topbar(), js_on_load=(UI_DIR / "theme.js").read_text(), apply_default_css=False)
     with gr.Row(elem_id="ms-card", equal_height=False):
         with gr.Column(scale=4, min_width=300, elem_classes="ms-col"):
             gr.HTML("<div class='ms-step'>1 · Bài hát</div>")
@@ -334,6 +356,6 @@ if __name__ == "__main__":
         inbrowser=True,
         allowed_paths=[str(OUTPUT_DIR)],
         theme=THEME,
-        css_paths=[UI_DIR / "style.css"],
+        css_paths=[UI_DIR / "themes.css", UI_DIR / "style.css"],
         js=FORCE_LIGHT,
     )

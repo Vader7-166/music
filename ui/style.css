@@ -1,13 +1,8 @@
-/* Giao diện Music Split: nền tối, thẻ màu kem, điểm nhấn vàng */
+/* Giao diện Music Split. Màu lấy từ các biến --ms-* trong themes.css */
 :root {
-  --ms-bg: #262220;
-  --ms-card: #ecebe6;
-  --ms-panel: #fbfaf6;
-  --ms-line: #e3e0d8;
-  --ms-ink: #1f1c1a;
-  --ms-soft: #8c867e;
-  --ms-accent: #f7d23e;
-  --ms-accent-hover: #f2c618;
+  --ms-hover: color-mix(in srgb, var(--ms-line) 38%, var(--ms-panel));
+  --ms-sel: color-mix(in srgb, var(--ms-accent) 28%, var(--ms-panel));
+  --ms-border: color-mix(in srgb, var(--ms-ink) 14%, var(--ms-line));
 }
 
 body,
@@ -30,10 +25,10 @@ footer {
   align-items: center;
   justify-content: space-between;
   padding: 14px 4px;
-  color: #f4f1ea;
+  color: var(--ms-on-bg);
 }
 #ms-topbar .brand {
-  color: #f4f1ea !important;
+  color: var(--ms-on-bg) !important;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -52,17 +47,86 @@ footer {
 #ms-topbar .logo svg {
   width: 16px;
   height: 16px;
-  fill: var(--ms-ink);
+  fill: var(--ms-on-accent);
+}
+#ms-topbar .right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 #ms-topbar .device {
   font-size: 14px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #3a3532;
-  color: #e9e4da;
+  background: color-mix(in srgb, var(--ms-on-bg) 12%, var(--ms-bg));
+  color: var(--ms-on-bg);
 }
-#ms-topbar .device.cpu b {
-  color: var(--ms-accent);
+
+/* --- chọn bảng màu --- */
+.ms-themes {
+  position: relative;
+}
+.ms-themes summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ms-on-bg) 12%, var(--ms-bg));
+  color: var(--ms-on-bg);
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.ms-themes summary::-webkit-details-marker {
+  display: none;
+}
+.ms-themes .dots {
+  display: flex;
+}
+.ms-themes .dots i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+}
+.ms-themes .dots i + i {
+  margin-left: -4px;
+}
+.ms-themes .list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  width: 230px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--ms-panel);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.ms-themes .list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--ms-ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+.ms-themes .list button:hover {
+  background: var(--ms-hover);
+}
+.ms-themes .list button[aria-pressed="true"] {
+  background: var(--ms-sel);
+  font-weight: 600;
+}
+.ms-themes .list .dots i {
+  width: 20px;
+  height: 20px;
 }
 
 /* --- thẻ chính --- */
@@ -124,7 +188,7 @@ footer {
   cursor: pointer;
 }
 #stem-list .wrap label:hover {
-  background: #f3f1ea !important;
+  background: var(--ms-hover) !important;
 }
 #stem-list .wrap label input {
   position: absolute;
@@ -172,7 +236,7 @@ footer {
   margin: 0 !important;
   padding: 8px 14px !important;
   border-radius: 999px !important;
-  border: 1px solid #d6d2c8 !important;
+  border: 1px solid var(--ms-border) !important;
   background: var(--ms-panel) !important;
   box-shadow: none !important;
   font-size: 14px !important;
@@ -183,8 +247,8 @@ footer {
   display: none !important;
 }
 .ms-pills .wrap label:has(input:checked) {
-  background: var(--ms-ink) !important;
-  border-color: var(--ms-ink) !important;
+  background: var(--ms-strong) !important;
+  border-color: var(--ms-strong) !important;
   color: #fff !important;
 }
 
@@ -194,7 +258,7 @@ footer {
   border-radius: 10px !important;
   background: var(--ms-accent) !important;
   border: none !important;
-  color: var(--ms-ink) !important;
+  color: var(--ms-on-accent) !important;
   font-size: 20px !important;
   font-weight: 500 !important;
   box-shadow: none !important;
@@ -204,12 +268,12 @@ footer {
 }
 .ms-ghost {
   background: transparent !important;
-  border: 1px solid #cfcac0 !important;
+  border: 1px solid var(--ms-border) !important;
   color: var(--ms-ink) !important;
   box-shadow: none !important;
 }
 .ms-ghost:hover {
-  background: #e2dfd6 !important;
+  background: var(--ms-line) !important;
 }
 
 /* --- trạng thái job --- */
@@ -295,6 +359,7 @@ footer {
 }
 .ms-chip.running {
   background: var(--ms-accent);
+  color: var(--ms-on-accent);
 }
 .ms-chip.done {
   background: #d9ecd0;
@@ -329,6 +394,41 @@ footer {
   align-items: baseline;
   gap: 10px;
   padding: 0 6px 12px;
+  flex-wrap: wrap;
+}
+.mp-all {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  align-self: center;
+}
+.mp-all button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--ms-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--ms-ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+.mp-all button:hover:not(:disabled) {
+  background: var(--ms-line);
+}
+.mp-all button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.mp-all svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.mp-all .mp-on .cross,
+.mp-all .mp-off .wave {
+  display: none;
 }
 .mp-play {
   align-self: center;
@@ -353,7 +453,7 @@ footer {
 }
 .mp-total {
   font-size: 22px;
-  color: #b3ada4;
+  color: var(--ms-soft);
   font-variant-numeric: tabular-nums;
 }
 .mp-tracks {
@@ -366,7 +466,7 @@ footer {
   grid-template-columns: 1fr 64px;
   gap: 4px;
   height: 128px;
-  background: #f3f1eb;
+  background: var(--ms-hover);
   border-radius: 6px;
   padding: 4px;
 }
@@ -454,7 +554,7 @@ footer {
   place-items: center;
   border: none;
   border-radius: 4px;
-  background: #e6e3db;
+  background: var(--ms-line);
   color: var(--ms-ink);
   font-size: 12px;
   font-weight: 600;
@@ -474,7 +574,7 @@ footer {
   display: none;
 }
 .mp-track.is-muted .mp-mute {
-  background: var(--ms-ink);
+  background: var(--ms-strong);
   color: #fff;
 }
 .mp-track.is-muted .mp-mute .cross {
@@ -485,12 +585,13 @@ footer {
 }
 .mp-track.is-solo .mp-solo {
   background: var(--ms-accent);
+  color: var(--ms-on-accent);
 }
 .mp-vol {
   position: relative;
   flex: 1;
   border-radius: 4px;
-  background: #e6e3db;
+  background: var(--ms-line);
   overflow: hidden;
   cursor: ns-resize;
 }
@@ -513,19 +614,19 @@ footer {
   right: 0;
   bottom: 0;
   height: var(--fill, 100%);
-  background: var(--ms-accent);
+  background: var(--ms-fill);
 }
 .mp-vol span {
   position: absolute;
   right: 6px;
   bottom: 4px;
   font-size: 17px;
-  color: rgba(31, 28, 26, 0.45);
+  color: color-mix(in srgb, var(--ms-ink) 65%, transparent);
   z-index: 1;
   font-variant-numeric: tabular-nums;
 }
 .mp-track.is-silent .mp-vol::before {
-  background: #d4d0c7;
+  background: var(--ms-border);
 }
 
 /* Gradio bọc các ô nhập trong .form có nền xám; bỏ đi để các thẻ nằm thẳng trên nền kem */
@@ -621,10 +722,10 @@ footer {
   transition: background 0.1s;
 }
 .ms-job:hover {
-  background: #f3f1ea;
+  background: var(--ms-hover);
 }
 .ms-job.is-sel {
-  background: #fbf0c2;
+  background: var(--ms-sel);
   box-shadow: inset 3px 0 0 var(--ms-accent);
 }
 .ms-jobs-empty {

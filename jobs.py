@@ -5,6 +5,7 @@ Trạng thái nằm ở server (và được ghi ra output/jobs.json) nên tải
 """
 import atexit
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -129,6 +130,8 @@ class JobManager:
         out = Path(job["out"])
         log = out.with_suffix(".log")
         cmd = [sys.executable, str(ROOT / "split.py"), job["input"], "--preset", job["preset"]]
+        # các job song song chia nhau số luồng CPU thay vì cùng tranh hết các nhân
+        cmd += ["--threads", str(max(1, (os.cpu_count() or 1) // self.limit))]
         cmd += ["--out", str(out), "--stems", *job["stems"]]
         code = None
         with open(log, "w") as err:

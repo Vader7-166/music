@@ -15,6 +15,7 @@ from pathlib import Path
 import torch
 from audio_separator.separator import Separator
 
+import parallel
 import progress
 
 ROOT = Path(__file__).parent
@@ -66,12 +67,13 @@ def run(sep, model, src, work):
     return stems
 
 
-def separate(audio, preset="balanced", stems=DEFAULT_STEMS, out=None, on_progress=None, on_eta=None):
+def separate(audio, preset="balanced", stems=DEFAULT_STEMS, out=None, on_progress=None, on_eta=None, threads=None):
     """Chạy chuỗi tách, trả về (thư mục output, {stem: đường dẫn file}).
 
     Chỉ chạy những bước cần cho các stem được yêu cầu (khóa của STEMS).
     on_progress(i, n, mô tả) được gọi trước mỗi bước.
     on_eta(số giây còn lại hoặc None) được gọi khoảng mỗi giây trong lúc chạy.
+    threads là số luồng CPU được dùng (mặc định: tất cả); không có tác dụng khi chạy GPU.
     """
     audio = Path(audio)
     cfg = PRESETS[preset]
@@ -130,8 +132,14 @@ def separate(audio, preset="balanced", stems=DEFAULT_STEMS, out=None, on_progres
 
     with wave.open(str(wav)) as w:
         duration = w.getnframes() / w.getframerate()
-    steps = [progress.Step(m, cfg, MODEL_DIR, "cuda" if HAS_GPU else "cpu") for m in models]
-    with progress.Tracker(steps, duration, on_eta or (lambda s: None), TIMINGS_FILE) as tracker:
+    workers, device_kind = 1, "cuda"
+    if not HAS_GPU:
+        workers, per_worker = parallel.plan(threads)
+        parallel.configure(workers, per_worker)
+        device_kind = f"cpu{workers}x{per_worker}"  # tốc độ khác nhau theo cách chia luồng nên lưu lịch sử riêng
+        print(f"CPU: {workers} đoạn cùng lúc x {per_worker} luồng", flush=True)
+    steps = [progress.Step(m, cfg, MODEL_DIR, device_kind) for m in models]
+    with progress.Tracker(steps, duration, on_eta or (lambda s: None), TIMINGS_FILE, group=workers) as tracker:
         produced = _run_steps(sep, cfg, wav, work, need_back, need_fx, need_instruments, tick)
 
     result = {}
@@ -183,6 +191,7 @@ def main():
     ap.add_argument("--preset", choices=PRESETS, default="balanced")
     ap.add_argument("--stems", nargs="+", choices=STEMS, default=DEFAULT_STEMS, help="các stem cần xuất")
     ap.add_argument("--out", type=Path, help="thư mục đầu ra (mặc định: output/<tên bài>_<preset>)")
+    ap.add_argument("--threads", type=int, help="số luồng CPU được dùng (mặc định: tất cả; bỏ qua khi có GPU)")
     args = ap.parse_args()
     if args.download:
         download_models()
@@ -198,7 +207,7 @@ def main():
         print(f"ETA {'?' if seconds is None else round(seconds)}", flush=True)
 
     t0 = time.time()
-    out, _ = separate(args.audio, args.preset, args.stems, args.out, on_progress, on_eta)
+    out, _ = separate(args.audio, args.preset, args.stems, args.out, on_progress, on_eta, args.threads)
     print(f"Xong sau {time.time() - t0:.0f}s -> {out}")
 
 

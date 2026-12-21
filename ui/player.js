@@ -56,6 +56,10 @@ function createPlayer(data) {
     <div class="mp-top">
       <button class="mp-play" title="Phát / tạm dừng (phím cách)">${ICON_PLAY}</button>
       <span class="mp-time">00:00</span><span class="mp-total">/ ${fmt(data.duration)}</span>
+      <div class="mp-all">
+        <button type="button" class="mp-on" title="Bật tiếng mọi track, bỏ chế độ nghe riêng (S)">${ICON_SPEAKER}Bật tất cả</button>
+        <button type="button" class="mp-off" title="Tắt tiếng mọi track, rồi bật lại track muốn nghe">${ICON_SPEAKER}Tắt tất cả</button>
+      </div>
     </div>
     <div class="mp-tracks">
       ${tracks
@@ -90,6 +94,8 @@ function createPlayer(data) {
   const playBtn = root.querySelector(".mp-play");
   const timeEl = root.querySelector(".mp-time");
   const totalEl = root.querySelector(".mp-total");
+  const onBtn = root.querySelector(".mp-on");
+  const offBtn = root.querySelector(".mp-off");
   const rows = [...root.querySelectorAll(".mp-track")];
   const state = tracks.map(() => ({ muted: false, solo: false, volume: 1 }));
   const audios = tracks.map((t) => {
@@ -102,15 +108,20 @@ function createPlayer(data) {
   let duration = data.duration || 0;
   let raf = 0;
 
-  const draw = () =>
+  const draw = () => {
+    const css = getComputedStyle(document.documentElement);
+    const color = css.getPropertyValue("--ms-wave").trim();
+    const colorPlayed = css.getPropertyValue("--ms-wave-on").trim();
     rows.forEach((row, i) => {
-      drawWave(row.querySelector(".mp-base"), tracks[i].peaks, 1 / loudest, "#c9c4bb");
+      drawWave(row.querySelector(".mp-base"), tracks[i].peaks, 1 / loudest, color);
       const played = row.querySelector(".mp-played canvas");
       played.style.width = row.querySelector(".mp-wave").clientWidth + "px";
-      drawWave(played, tracks[i].peaks, 1 / loudest, "#2a2623");
+      drawWave(played, tracks[i].peaks, 1 / loudest, colorPlayed);
     });
+  };
   const resize = new ResizeObserver(draw);
   resize.observe(root);
+  window.addEventListener("ms-theme", draw);
   draw();
 
   function applyMix() {
@@ -124,6 +135,16 @@ function createPlayer(data) {
       rows[i].classList.toggle("is-muted", s.muted);
       rows[i].classList.toggle("is-solo", s.solo);
     });
+    onBtn.disabled = state.every((s) => !s.muted && !s.solo);
+    offBtn.disabled = state.every((s) => s.muted);
+  }
+
+  function setAll(muted) {
+    state.forEach((s) => {
+      s.muted = muted;
+      s.solo = false;
+    });
+    applyMix();
   }
 
   function paint(t) {
@@ -185,6 +206,9 @@ function createPlayer(data) {
   });
   playBtn.addEventListener("click", () => (master.paused ? play() : pause()));
 
+  onBtn.addEventListener("click", () => setAll(false));
+  offBtn.addEventListener("click", () => setAll(true));
+
   rows.forEach((row, i) => {
     const lane = row.querySelector(".mp-lane");
     lane.addEventListener("click", (e) => {
@@ -193,10 +217,12 @@ function createPlayer(data) {
     });
     row.querySelector(".mp-mute").addEventListener("click", () => {
       state[i].muted = !state[i].muted;
+      if (state[i].muted) state[i].solo = false;
       applyMix();
     });
     row.querySelector(".mp-solo").addEventListener("click", () => {
       state[i].solo = !state[i].solo;
+      if (state[i].solo) state[i].muted = false; // nghe riêng track đang tắt tiếng thì bật nó lên luôn
       applyMix();
     });
     const vol = row.querySelector(".mp-vol input");
@@ -224,6 +250,7 @@ function createPlayer(data) {
     destroy() {
       cancelAnimationFrame(raf);
       resize.disconnect();
+      window.removeEventListener("ms-theme", draw);
       root.removeEventListener("keydown", onKey);
       audios.forEach((a) => {
         a.pause();

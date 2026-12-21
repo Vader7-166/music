@@ -1,0 +1,108 @@
+/* Bảng màu của giao diện. Mỗi bộ dùng 4 màu gốc (ghi ở đầu); sắc đậm/nhạt còn lại pha từ đó để chữ đủ tương phản.
+   Thêm bộ mới: thêm một khối ở đây và một dòng trong PALETTES của app.py. */
+:root {
+  --ms-bg: #262220; /* nền trang */
+  --ms-on-bg: #f4f1ea; /* chữ trên nền trang */
+  --ms-card: #ecebe6; /* thẻ chính */
+  --ms-panel: #fbfaf6; /* ô bên trong thẻ */
+  --ms-line: #e3e0d8; /* đường kẻ, nền nút nhỏ */
+  --ms-ink: #1f1c1a; /* chữ chính */
+  --ms-soft: #6f6a63; /* chữ phụ */
+  --ms-accent: #f7d23e; /* nút chính, vạch phát, thanh tiến độ */
+  --ms-accent-hover: #f2c618;
+  --ms-on-accent: #1f1c1a; /* chữ trên màu nhấn */
+  --ms-strong: #1f1c1a; /* mục đang chọn, chữ trắng ở trên */
+  --ms-fill: #f7d23e; /* thanh âm lượng, có chữ --ms-ink ở trên */
+  --ms-wave: #c9c4bb; /* waveform chưa phát */
+  --ms-wave-on: #2a2623; /* waveform đã phát */
+}
+
+/* #8D7B68 #A4907C #C8B6A6 #F1DEC9 */
+:root[data-ms-theme="earth"] {
+  --ms-bg: #8d7b68;
+  --ms-on-bg: #ffffff;
+  --ms-card: #f1dec9;
+  --ms-panel: #fbf5ee;
+  --ms-line: #e3d5c7;
+  --ms-ink: #2e2620;
+  --ms-soft: #6b5b4a;
+  --ms-accent: #a4907c;
+  --ms-accent-hover: #b5a28f;
+  --ms-on-accent: #2e2620;
+  --ms-strong: #6e5e4d;
+  --ms-fill: #c8b6a6;
+  --ms-wave: #c8b6a6;
+  --ms-wave-on: #6e5e4d;
+}
+
+/* #6096B4 #93BFCF #BDCDD6 #EEE9DA */
+:root[data-ms-theme="ocean"] {
+  --ms-bg: #6096b4;
+  --ms-on-bg: #14222b;
+  --ms-card: #eee9da;
+  --ms-panel: #fbfaf5;
+  --ms-line: #d9e2e6;
+  --ms-ink: #1b2a33;
+  --ms-soft: #4b616e;
+  --ms-accent: #93bfcf;
+  --ms-accent-hover: #7fb0c3;
+  --ms-on-accent: #1b2a33;
+  --ms-strong: #3b6f8c;
+  --ms-fill: #93bfcf;
+  --ms-wave: #bdcdd6;
+  --ms-wave-on: #3b6f8c;
+}
+
+/* #F8B2B2 #AF719D #8B639B #403D88 */
+:root[data-ms-theme="violet"] {
+  --ms-bg: #403d88;
+  --ms-on-bg: #fdeeee;
+  --ms-card: #fbe3e5;
+  --ms-panel: #fff8f8;
+  --ms-line: #efd9e1;
+  --ms-ink: #2a2859;
+  --ms-soft: #75557f;
+  --ms-accent: #f8b2b2;
+  --ms-accent-hover: #f49c9f;
+  --ms-on-accent: #2a2859;
+  --ms-strong: #8b639b;
+  --ms-fill: #f8b2b2;
+  --ms-wave: #dbbdd2;
+  --ms-wave-on: #8b639b;
+}
+
+/* #BD4444 #F1DEC4 #73976A #677E61 */
+:root[data-ms-theme="garden"] {
+  --ms-bg: #677e61;
+  --ms-on-bg: #ffffff;
+  --ms-card: #f1dec4;
+  --ms-panel: #fcf6ec;
+  --ms-line: #e4dcc6;
+  --ms-ink: #2a3326;
+  --ms-soft: #52664c;
+  --ms-accent: #bd4444;
+  --ms-accent-hover: #a83838;
+  --ms-on-accent: #ffffff;
+  --ms-strong: #586d52;
+  --ms-fill: #a9c3a1;
+  --ms-wave: #b9c9b0;
+  --ms-wave-on: #586d52;
+}
+
+/* #EA7B7B #D25353 #9E3B3B #FFEAD3 */
+:root[data-ms-theme="coral"] {
+  --ms-bg: #9e3b3b;
+  --ms-on-bg: #ffead3;
+  --ms-card: #ffead3;
+  --ms-panel: #fff8ef;
+  --ms-line: #f5dcc8;
+  --ms-ink: #3d1818;
+  --ms-soft: #8a4a42;
+  --ms-accent: #ea7b7b;
+  --ms-accent-hover: #e36868;
+  --ms-on-accent: #3d1818;
+  --ms-strong: #9e3b3b;
+  --ms-fill: #f0a09a;
+  --ms-wave: #edb9ac;
+  --ms-wave-on: #9e3b3b;
+}
